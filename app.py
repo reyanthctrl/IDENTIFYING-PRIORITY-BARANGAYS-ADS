@@ -1197,6 +1197,8 @@ with tabs[8]:
         "Hazard": "Disaster", "Hazard_Level": "Hazard Level", "Road_Level": "Road Level",
         "High_Needs": "High Needs", "Primary_Gap": "Primary Gap",
     })
+    # barangays without any road record show an empty Road Level instead of "No road data"
+    registry["Road Level"] = registry["Road Level"].where(registry["Road Level"] != "No road data", np.nan)
 
     colA, colB, colC = st.columns(3)
     with colA:
