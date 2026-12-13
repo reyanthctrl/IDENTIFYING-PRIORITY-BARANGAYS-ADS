@@ -1186,7 +1186,7 @@ with tabs[8]:
     reg_cols = ["City", "Barangay", "Priority_Level", "Predicted_Priority", "Population", "Households",
                 "Poverty_Count", "Unemployment_Count", "Water_Access", "Internet_Access",
                 "Health_Km", "Health_Min", "Health_Need", "School_Km", "School_Min", "School_Need",
-                "Hazard", "Hazard_Level", "Road_Level", "High_Needs", "Primary_Gap"]
+                "Hazard", "Hazard_Level", "High_Needs", "Primary_Gap"]
     registry = df[reg_cols].rename(columns={
         "City": "Municipality", "Priority_Level": "Actual Priority",
         "Predicted_Priority": "Predicted Priority (cross-validated)",
@@ -1194,12 +1194,9 @@ with tabs[8]:
         "Water_Access": "Water Access (%)", "Internet_Access": "Internet Access (%)",
         "Health_Km": "Health km", "Health_Min": "Health min", "Health_Need": "Health Need",
         "School_Km": "School km", "School_Min": "School min", "School_Need": "School Need",
-        "Hazard": "Disaster", "Hazard_Level": "Hazard Level", "Road_Level": "Road Level",
+        "Hazard": "Disaster", "Hazard_Level": "Hazard Level",
         "High_Needs": "High Needs", "Primary_Gap": "Primary Gap",
     })
-    # barangays without any road record show an empty Road Level instead of "No road data"
-    registry["Road Level"] = registry["Road Level"].where(registry["Road Level"] != "No road data", np.nan)
-
     colA, colB, colC = st.columns(3)
     with colA:
         city_filter = st.selectbox("Filter by municipality", ["All"] + sorted(registry["Municipality"].unique()), key="city_filter")
