@@ -1351,10 +1351,16 @@ with tabs[4]:
 
 # ---------------------------- Model evaluation ------------------------------
 with tabs[5]:
-    guide(*('The results of four classification models, which are computer methods that learn from the data to assign a priority class.', 'How often each model is correct and what mistakes it makes, so that you can judge how far to trust its predictions.', 'Use Based on to choose the testing method.'))
+    guide(*('The results of four classification models, which are computer methods that learn from the data to assign a priority class.', 'How often each model is correct and what mistakes it makes, so that you can judge how far to trust its predictions.', 'Use Predict to choose two or three classes and Based on to choose the testing method.'))
     st.markdown("### Model Evaluation")
-    labels = ["Low", "Medium", "High"]
-    ev, ev_results = out, out["results"]
+    target = st.radio("Predict:", ["High vs Not High Priority", "Three levels (Low, Medium, High)"],
+                      horizontal=True, key="eval_target")
+    two = target.startswith("High")
+    labels = ["Not High", "High"] if two else ["Low", "Medium", "High"]
+    ev = run_models(X, (y == PRIORITY_CODE["High Priority"]).astype(int), k_features) if two else out
+    ev_results = ev["results"]
+    if two:
+        st.caption("Low and Medium are combined as Not High. The other tabs still use all three levels.")
     basis_eval = st.radio("Based on:", ["Test split", "Cross-validation (all barangays)"],
                           horizontal=True, key="eval_basis")
     is_test = basis_eval == "Test split"
@@ -1408,7 +1414,7 @@ with tabs[5]:
         ax.legend(loc="lower right", fontsize=9)
         clean_axes(ax)
         plt.tight_layout()
-        about('These curves show how well each model separates the classes as the decision cut-off changes. The results are an average of the three levels.', 'A curve nearer the top left corner is better. An AUC of 1 is perfect, while 0.5, the dashed line, is no better than guessing.')
+        about('These curves show how well each model separates the classes as the decision cut-off changes. Three-level results are an average of the classes.', 'A curve nearer the top left corner is better. An AUC of 1 is perfect, while 0.5, the dashed line, is no better than guessing.')
         show(fig)
 
     # ---- confusion matrices
