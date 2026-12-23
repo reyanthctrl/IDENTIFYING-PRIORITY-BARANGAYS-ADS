@@ -1197,7 +1197,7 @@ with tabs[2]:
 
 # ---------------------------- Health & school access ------------------------
 with tabs[3]:
-    guide(*('The distance and travel time from each barangay to the nearest health facility and high school.', 'Which communities have the most difficulty reaching these basic services.', 'Compare the charts, then use Rank by and the slider to list the farthest barangays.'))
+    guide(*('The distance and travel time from each barangay to the nearest health facility and high school.', 'Which communities have the most difficulty reaching these basic services.', 'Compare the charts, then use Rank by to order all barangays from farthest to nearest.'))
     st.markdown("### Distance and Travel Time to Health Facilities and High Schools")
     a1, a2, a3, a4, a5 = st.columns(5)
     a1.metric("Avg km to BHS/RHU", f"{df['Health_Km'].mean():.1f}")
@@ -1240,16 +1240,15 @@ with tabs[3]:
             about(f'{title} in {access_city}: each bar is one barangay.', 'You will learn which barangays are farthest from this service. A longer bar means a longer distance.')
             show(fig)
 
-    st.markdown("#### Hardest-to-reach barangays")
+    st.markdown("#### All barangays, farthest first")
     which = st.radio("Rank by:", ["Health facility", "High school"], horizontal=True, key="access_rank")
     km_col, min_col, need_col = (("Health_Km", "Health_Min", "Health_Need") if which == "Health facility"
                                  else ("School_Km", "School_Min", "School_Need"))
-    top_n = st.slider("Barangays to list", 5, 50, 15, key="access_n")
-    far = df.sort_values([km_col, min_col], ascending=False).head(top_n)[
+    far = df.sort_values([km_col, min_col], ascending=False)[
         ["City", "Barangay", km_col, min_col, need_col, "Priority_Level"]].rename(columns={
             "City": "Municipality", km_col: "Distance (km)", min_col: "Travel time (min)",
             need_col: "Need level", "Priority_Level": "Actual Priority"})
-    about('This table lists the barangays farthest from the service you selected, with their travel time, need level and priority.', 'You will learn which communities should be checked first when planning new facilities or transport.')
+    about('This table lists all barangays from farthest to nearest for the service you selected, with travel time, need level and priority.', 'You will learn which communities should be checked first when planning new facilities or transport.')
     show_table(far, width="stretch", hide_index=True)
     st.caption("A distance of 0 km means the dataset records a facility at (or inside) the barangay.")
 
