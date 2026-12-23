@@ -1492,7 +1492,7 @@ with tabs[6]:
 
 # ---------------------------- Registry --------------------------------------
 with tabs[7]:
-    guide(*('A searchable list of barangays with their actual and predicted priority, indicators and connected roads.', 'The full picture of any barangay or group of barangays, which you can also download.', 'Filter or search, then download the list as CSV.'))
+    guide(*('A list of barangays with their actual and predicted priority, indicators and connected roads.', 'The full picture of any barangay or group of barangays, which you can also download.', 'Filter, then download the list as CSV.'))
     st.markdown("### Barangay Priority Registry")
     reg_cols = ["City", "Barangay", "Priority_Level", "Predicted_Priority", "Population", "Households",
                 "Poverty_Count", "Unemployment_Count", "Water_Access", "Internet_Access",
@@ -1508,21 +1508,17 @@ with tabs[7]:
         "Hazard": "Disaster", "Hazard_Level": "Hazard Level",
         "High_Needs": "High Needs", "Primary_Gap": "Primary Gap",
     })
-    colA, colB, colC = st.columns(3)
+    colA, colB = st.columns(2)
     with colA:
         city_filter = st.selectbox("Filter by municipality", ["All"] + sorted(registry["Municipality"].unique()), key="city_filter")
     with colB:
         pri_filter = st.selectbox("Filter by actual priority", ["All"] + PRIORITY_ORDER, key="pri_filter")
-    with colC:
-        name_filter = st.text_input("Search barangay name", key="name_filter")
 
     view = registry.copy()
     if city_filter != "All":
         view = view[view["Municipality"] == city_filter]
     if pri_filter != "All":
         view = view[view["Actual Priority"] == pri_filter]
-    if name_filter:
-        view = view[view["Barangay"].str.contains(name_filter, case=False, na=False, regex=False)]
 
     rank = {"High Priority": 2, "Medium Priority": 1, "Low Priority": 0}
     view = (view.assign(_r=view["Actual Priority"].map(rank))
@@ -1542,7 +1538,7 @@ with tabs[7]:
     if not has_roads:
         st.info("The dataset has no road table, so there is no road data to show.")
     else:
-        st.caption("Follows the filters above. With a priority or barangay-name filter, only roads whose name "
+        st.caption("Follows the filters above. With a priority filter, only roads whose name "
                    "points to one of the barangays shown in the registry are listed.")
 
         prio_of = {(str(c).lower(), b): p for c, b, p in zip(df["City"], df["Barangay"], df["Priority_Level"])}
@@ -1555,24 +1551,20 @@ with tabs[7]:
 
         if city_filter != "All":
             rd = rd[rd["Municipality"] == city_filter]
-        if pri_filter != "All" or name_filter:
+        if pri_filter != "All":
             shown_keys = {(str(m).lower(), b) for m, b in zip(view["Municipality"], view["Barangay"])}
             rd = rd[[any((str(m).lower(), b) in shown_keys for b in s.split(", ") if b)
                      for m, s in zip(rd["Municipality"], rd["Linked_Barangays"])]]
 
-        rc1, rc2, rc3 = st.columns(3)
+        rc1, rc2 = st.columns(2)
         with rc1:
             only_named = st.checkbox("Only roads named after a barangay", value=False, key="reg_road_linked")
         with rc2:
             reg_lvl = st.selectbox("Road level", ["All", "High", "Medium", "Low", "Not rated"], key="reg_road_lvl")
-        with rc3:
-            reg_road_search = st.text_input("Search road name", key="reg_road_search")
         if only_named:
             rd = rd[rd["Linked_Barangays"] != ""]
         if reg_lvl != "All":
             rd = rd[rd["Road_Level"] == reg_lvl]
-        if reg_road_search:
-            rd = rd[rd["Road_Name"].str.contains(reg_road_search, case=False, na=False, regex=False)]
 
         if rd.empty:
             st.info("No roads match the current filters.")
