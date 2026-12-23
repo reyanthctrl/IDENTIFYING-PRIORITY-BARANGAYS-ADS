@@ -1207,21 +1207,26 @@ with tabs[3]:
     a5.metric("High school need", int((df["School_Need"] == "High").sum()))
 
     cA, cB = st.columns(2)
-    for holder, (km, mins, title) in zip(
-            (cA, cB),
-            (("Health_Km", "Health_Min", "Health facility (BHS/RHU)"), ("School_Km", "School_Min", "Nearest high school"))):
+    for holder, (km, title) in zip(
+            (cA, cB), (("Health_Km", "Health facility (BHS/RHU)"), ("School_Km", "Nearest high school"))):
         with holder:
+            bands = pd.cut(df[km], [-np.inf, 0, 5, 10, 20, np.inf],
+                           labels=["0 km", "Up to 5 km", "Over 5 to 10 km", "Over 10 to 20 km", "Over 20 km"])
+            counts_km = pd.crosstab(bands, df["Priority_Level"]).reindex(
+                index=bands.cat.categories, columns=PRIORITY_ORDER, fill_value=0)
             fig, ax = plt.subplots(figsize=(6.5, 4))
-            for p in PRIORITY_ORDER:
-                sub = df[df["Priority_Level"] == p]
-                ax.scatter(sub[km], sub[mins], s=22, alpha=0.7, color=PALETTE[p], label=p)
-            ax.set_xlabel("Distance (km)")
-            ax.set_ylabel("Travel time (min)")
+            counts_km.plot(kind="bar", ax=ax, width=0.8, color=[PALETTE[p] for p in PRIORITY_ORDER])
+            for bars in ax.containers:
+                ax.bar_label(bars, fontsize=7)
+            ax.set_xlabel("Distance from the barangay")
+            ax.set_ylabel("Number of barangays")
             ax.set_title(title, fontsize=10)
             ax.legend(frameon=False, fontsize=8)
+            plt.xticks(rotation=0, fontsize=8)
             clean_axes(ax)
             plt.tight_layout()
-            about(f'{title}: each dot is one barangay, placed by its distance and travel time and colored by priority level.', 'You will learn which barangays are hardest to reach. Dots near the top right are both far and slow, while a high dot with a short distance may point to poor roads or transport.')
+            about(f'{title}: the number of barangays in each distance range, with one bar for each priority level.',
+                  'You will learn how many barangays are near or far. Priority level also depends on other factors, so each range can contain High, Medium and Low barangays.')
             show(fig)
 
     cC, cD = st.columns(2)
