@@ -1254,7 +1254,7 @@ with tabs[3]:
 
 # ---------------------------- Road network ----------------------------------
 with tabs[4]:
-    guide(*('The recorded roads with their length, condition and surface type.', 'Which areas have roads that need repair or are still unpaved, which affects access to services and markets.', 'Filter by municipality or road level, or search a road name.'))
+    guide(*('The recorded roads with their length, condition and surface type.', 'Which areas have roads that need repair or are still unpaved, which affects access to services and markets.', 'Filter by municipality or road level.'))
     st.markdown("### Road Inventory and Condition")
     if not has_roads:
         st.info("The uploaded file has no road table, so this tab is empty.")
@@ -1308,15 +1308,13 @@ with tabs[4]:
         show_table(table, width="stretch", hide_index=True)
 
         st.markdown("#### By road name")
-        r1, r2, r3, r4 = st.columns(4)
+        r1, r2, r3 = st.columns(3)
         with r1:
             road_city = st.selectbox("Municipality", ["All"] + sorted(road_detail["Municipality"].unique()), key="road_city")
         with r2:
             road_lvl = st.selectbox("Road level", ["All", "High", "Medium", "Low", "Not rated"], key="road_lvl")
         with r3:
             only_linked = st.checkbox("Only roads matched to a barangay", value=False, key="road_linked")
-        with r4:
-            road_search = st.text_input("Search road name", key="road_search")
 
         rv = road_detail.copy()
         if road_city != "All":
@@ -1325,8 +1323,6 @@ with tabs[4]:
             rv = rv[rv["Road_Level"] == road_lvl]
         if only_linked:
             rv = rv[rv["Linked_Barangays"] != ""]
-        if road_search:
-            rv = rv[rv["Road_Name"].str.contains(road_search, case=False, na=False, regex=False)]
         rv = rv.assign(Rated_km=rv[["Good", "Fair", "Poor", "Bad"]].sum(axis=1))
         rv["Poor/Bad (%)"] = np.where(
             rv["Rated_km"] > 0, ((rv["Poor"] + rv["Bad"]) / rv["Rated_km"].replace(0, np.nan) * 100).round(1), np.nan)
