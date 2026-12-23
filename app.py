@@ -1206,29 +1206,6 @@ with tabs[3]:
     a4.metric("Avg km to high school", f"{df['School_Km'].mean():.1f}")
     a5.metric("High school need", int((df["School_Need"] == "High").sum()))
 
-    cA, cB = st.columns(2)
-    for holder, (km, title) in zip(
-            (cA, cB), (("Health_Km", "Health facility (BHS/RHU)"), ("School_Km", "Nearest high school"))):
-        with holder:
-            bands = pd.cut(df[km], [-np.inf, 0, 5, 10, 20, np.inf],
-                           labels=["0 km", "Up to 5 km", "Over 5 to 10 km", "Over 10 to 20 km", "Over 20 km"])
-            counts_km = pd.crosstab(bands, df["Priority_Level"]).reindex(
-                index=bands.cat.categories, columns=PRIORITY_ORDER, fill_value=0)
-            fig, ax = plt.subplots(figsize=(6.5, 4))
-            counts_km.plot(kind="bar", ax=ax, width=0.8, color=[PALETTE[p] for p in PRIORITY_ORDER])
-            for bars in ax.containers:
-                ax.bar_label(bars, fontsize=7)
-            ax.set_xlabel("Distance from the barangay")
-            ax.set_ylabel("Number of barangays")
-            ax.set_title(title, fontsize=10)
-            ax.legend(frameon=False, fontsize=8)
-            plt.xticks(rotation=0, fontsize=8)
-            clean_axes(ax)
-            plt.tight_layout()
-            about(f'{title}: the number of barangays in each distance range, with one bar for each priority level.',
-                  'You will learn how many barangays are near or far. Priority level also depends on other factors, so each range can contain High, Medium and Low barangays.')
-            show(fig)
-
     cC, cD = st.columns(2)
     for holder, (col, title, color) in zip(
             (cC, cD), (("Health_Km", "Average km to health facility", "#0e7490"),
@@ -1242,6 +1219,25 @@ with tabs[3]:
             clean_axes(ax)
             plt.tight_layout()
             about(f'{title}: each bar is the average distance for the barangays of one municipality.', 'You will learn where residents travel farthest for this service. Because this is an average, some barangays may be much farther than the bar shows.')
+            show(fig)
+
+    st.markdown("#### By barangay")
+    access_city = st.selectbox("Municipality", sorted(df["City"].unique()), key="access_city")
+    city_df = df[df["City"] == access_city]
+    cE, cF = st.columns(2)
+    for holder, (col, title, color) in zip(
+            (cE, cF), (("Health_Km", "Km to health facility", "#0e7490"),
+                       ("School_Km", "Km to nearest high school", "#7c3aed"))):
+        with holder:
+            values = city_df.set_index("Barangay")[col].sort_values()
+            fig, ax = plt.subplots(figsize=(6.5, max(4, 0.25 * len(values))))
+            values.plot(kind="barh", ax=ax, color=color)
+            ax.set_xlabel(title)
+            ax.set_ylabel("")
+            ax.tick_params(axis="y", labelsize=8)
+            clean_axes(ax)
+            plt.tight_layout()
+            about(f'{title} in {access_city}: each bar is one barangay.', 'You will learn which barangays are farthest from this service. A longer bar means a longer distance.')
             show(fig)
 
     st.markdown("#### Hardest-to-reach barangays")
