@@ -1580,21 +1580,6 @@ with tabs[7]:
             m4.metric("Unpaved (% of surfaced km)", "n/a" if pd.isna(unp) else f"{unp:.1f}%")
             m5.metric("Named after a barangay", int((rd["Linked_Barangays"] != "").sum()))
 
-            grp = "Municipality" if city_filter == "All" else "Road_Name"
-            cond = rd.groupby(grp)[["Good", "Fair", "Poor", "Bad"]].sum()
-            cond = cond.loc[cond.sum(axis=1).sort_values(ascending=False).index].head(15)
-            fig, ax = plt.subplots(figsize=(9, 3.8))
-            cond.plot(kind="bar", stacked=True, ax=ax, color=["#16a34a", "#84cc16", "#f59e0b", "#b91c1c"])
-            ax.set_ylabel("Kilometres")
-            ax.set_xlabel("")
-            ax.set_title("Road condition (km)" + ("" if grp == "Municipality" else " - 15 longest roads"), fontsize=10)
-            ax.legend(frameon=False)
-            plt.xticks(rotation=60, ha="right", fontsize=8)
-            clean_axes(ax)
-            plt.tight_layout()
-            about('This chart shows the road condition in kilometres for your current filters, with up to 15 bars.', 'You will learn which places or roads in the filtered list have the most Poor and Bad road and may need repair.')
-            show(fig)
-
             rd["Rated_km"] = rd[["Good", "Fair", "Poor", "Bad"]].sum(axis=1)
             rd["Surface_km"] = rd[["Concrete", "Gravel", "Earth"]].sum(axis=1)
             rd["Poor/Bad (%)"] = np.where(rd["Rated_km"] > 0,
